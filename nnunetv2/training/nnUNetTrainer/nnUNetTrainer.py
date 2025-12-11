@@ -17,7 +17,7 @@ from batchgenerators.dataloading.single_threaded_augmenter import SingleThreaded
 from batchgenerators.utilities.file_and_folder_operations import join, load_json, isfile, save_json, maybe_mkdir_p
 from batchgeneratorsv2.helpers.scalar_type import RandomScalar
 from batchgeneratorsv2.transforms.base.basic_transform import BasicTransform
-from batchgeneratorsv2.transforms.intensity.brightness import MultiplicativeBrightnessTransform
+from batchgeneratorsv2.transforms.intensity.brightness import MultiplicativeBrightnessTransform, ScalingBrightnessTransform
 from batchgeneratorsv2.transforms.intensity.contrast import ContrastTransform, BGContrast
 from batchgeneratorsv2.transforms.intensity.gamma import GammaTransform
 from batchgeneratorsv2.transforms.intensity.gaussian_noise import GaussianNoiseTransform
@@ -739,21 +739,28 @@ class nnUNetTrainer(object):
                 p_per_channel=0.5, benchmark=True
             ), apply_probability=0.2
         ))
+        # transforms.append(RandomTransform(
+        #     MultiplicativeBrightnessTransform(
+        #         multiplier_range=BGContrast((0.75, 1.25)),
+        #         synchronize_channels=False,
+        #         p_per_channel=1
+        #     ), apply_probability=0.15
+        # ))
         transforms.append(RandomTransform(
-            MultiplicativeBrightnessTransform(
-                multiplier_range=BGContrast((0.75, 1.25)),
+            ScalingBrightnessTransform(
+                multiplier_range=(-3, 3),
                 synchronize_channels=False,
                 p_per_channel=1
-            ), apply_probability=0.15
+            ), apply_probability=1
         ))
-        transforms.append(RandomTransform(
-            ContrastTransform(
-                contrast_range=BGContrast((0.75, 1.25)),
-                preserve_range=True,
-                synchronize_channels=False,
-                p_per_channel=1
-            ), apply_probability=0.15
-        ))
+        # transforms.append(RandomTransform(
+        #     ContrastTransform(
+        #         contrast_range=BGContrast((0.75, 1.25)),
+        #         preserve_range=True,
+        #         synchronize_channels=False,
+        #         p_per_channel=1
+        #     ), apply_probability=0.15
+        # ))
         transforms.append(RandomTransform(
             SimulateLowResolutionTransform(
                 scale=(0.5, 1),
